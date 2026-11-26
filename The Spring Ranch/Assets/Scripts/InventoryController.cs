@@ -26,4 +26,42 @@ public class InventoryController : MonoBehaviour
             }
         }
     }
+
+    public void MoveOrSwap(int from, int to)
+    {
+        if (from == to)
+            return;
+
+        // Guarda temporariamente o item e sua quantidade
+        Objects tempItem = slotItems[from];
+        int tempAmount = slotAmount[from];
+
+        // Coloca o item de origem no destino
+        slotItems[from] = slotItems[to];
+        slotAmount[from] = slotAmount[to];
+
+        // Coloca o item do destino na origem
+        slotItems[to] = tempItem;
+        slotAmount[to] = tempAmount;
+
+        // Atualiza a interface dos dois slots
+        UpdateSlotVisual(from);
+        UpdateSlotVisual(to);
+    }
+
+    public void UpdateSlotVisual(int index)
+    {
+        if (slotItems[index] == null)
+        {
+            sloatImage[index].sprite = null;
+            sloatImage[index].enabled = false;
+            slotAmountText[index].text = "";
+            return;
+        }
+
+        sloatImage[index].enabled = true;
+        sloatImage[index].sprite = slotItems[index].itemIcon;
+        slotAmountText[index].text = slotAmount[index].ToString();
+    }
+
 }
