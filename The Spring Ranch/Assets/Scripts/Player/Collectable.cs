@@ -8,7 +8,7 @@ public class Collectable : MonoBehaviour
 
     private FarmGrid farmGrid;
     public Vector2Int coordenada;
-    private InventoryController inventoryController;
+   // private InventoryController inventoryController;
           private bool ray;
 
 
@@ -17,7 +17,7 @@ public class Collectable : MonoBehaviour
     void Start()
     {
         farmGrid = FindFirstObjectByType<FarmGrid>();
-        inventoryController = FindFirstObjectByType<InventoryController>();
+       // inventoryController = FindFirstObjectByType<InventoryController>();
     }
 
     void AtualizarCoordenada()
@@ -50,7 +50,7 @@ public class Collectable : MonoBehaviour
 
         farmGrid.LimparCell(coordenada);
 
-        inventoryController.GiveMeWheat();
+        //inventoryController.GiveMeWheat();
 
         Destroy(gameObject);
     }
