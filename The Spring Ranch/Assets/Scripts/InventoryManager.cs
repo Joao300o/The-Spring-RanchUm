@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ public class InventoryManager : MonoBehaviour
 
     public List<InventoryItem> items = new List<InventoryItem>();
 
-    private void Start()
+    private void Awake()
     {
         InitializeInventory();
     }
@@ -19,10 +20,9 @@ public class InventoryManager : MonoBehaviour
 
         for (int i = 0; i < inventorySize; i++)
         {
-            items.Add(null);
+            items.Add(new InventoryItem(null, 0));
         }
     }
-
 
     private void Update()
     {
@@ -32,8 +32,18 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+
     public void AddItem(ItemData itemData, int amount)
     {
+        if (itemData == null)
+        {
+            Debug.LogError("O ItemData não foi atribuído!");
+            return;
+        }
+
+        if (amount <= 0)
+            return;
+
         // 1. Procurar pilhas existentes do mesmo item
         for (int i = 0; i < items.Count; i++)
         {
@@ -48,7 +58,6 @@ public class InventoryManager : MonoBehaviour
                     Mathf.Min(spaceAvailable, amount);
 
                 items[i].quantity += amountToAdd;
-
                 amount -= amountToAdd;
 
                 if (amount <= 0)
@@ -56,15 +65,16 @@ public class InventoryManager : MonoBehaviour
             }
         }
 
-        // 2. Procurar slots vazios
+        // 2. Procurar espaços vazios
         for (int i = 0; i < items.Count; i++)
         {
-            if (items[i] == null)
+            if (items[i] != null && items[i].itemData == null)
             {
                 int amountToAdd =
                     Mathf.Min(itemData.maxStack, amount);
 
-                items[i] = new InventoryItem(itemData, amountToAdd);
+                items[i].itemData = itemData;
+                items[i].quantity = amountToAdd;
 
                 amount -= amountToAdd;
 
@@ -76,19 +86,28 @@ public class InventoryManager : MonoBehaviour
         // 3. Verificar se sobraram itens
         if (amount > 0)
         {
-            Debug.Log("Inventário cheio! Itens restantes: " + amount);
+            Debug.LogWarning(
+                "Inventário cheio! Itens restantes: " + amount
+            );
         }
     }
+
 
     [ContextMenu("Testar Adicao de Trigo")]
     private void TestAddItem()
     {
-        Debug.Log("O TESTE FOI EXECUTADO!");
+        Debug.Log("Iniciando teste...");
 
         AddItem(testItem, 50);
 
-        Debug.Log("Metodo AddItem executado!");
+        if (items[0] != null && items[0].itemData != null)
+        {
+            Debug.Log("Item: " + items[0].itemData.itemName);
+            Debug.Log("Quantidade: " + items[0].quantity);
+        }
+        else
+        {
+            Debug.LogWarning("O primeiro slot continua vazio!");
+        }
     }
-
-
 }
